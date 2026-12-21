@@ -5,19 +5,20 @@
 <title>大数据应用综合实习II 实验报告</title>
 <style>
   /* 朴素正文风格：仅字体样式（字体族/字号/加粗/行距），不使用颜色、背景、装饰边框与卡片 */
-  @page { size: A4; margin: 17mm 16mm 14mm 16mm; @bottom-center { content: "— " counter(page) " —"; font-size: 9pt; } }
+  /* 页面与字号按课程封面模板：A4，页边距上下25.4mm/左右31.7mm，正文五号10.5pt */
+  @page { size: A4; margin: 25.4mm 31.7mm 25.4mm 31.7mm; @bottom-center { content: "— " counter(page) " —"; font-size: 9pt; } }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
-    font-family: "SimSun", "宋体", serif;
+    font-family: "Times New Roman", "SimSun", "宋体", serif;
     color: #000;
-    font-size: 9.8pt;
-    line-height: 1.45;
+    font-size: 10.5pt;
+    line-height: 1.5;
   }
   .page { position: relative; }
   .page.cover-page { page-break-after: always; }
   .figure, table, .code, .kpi-row { page-break-inside: avoid; }
-  h1, h2, h3, h4 { font-family: "SimHei", "黑体", sans-serif; color: #000; font-weight: bold; }
+  h1, h2, h3, h4 { font-family: "Microsoft YaHei", "微软雅黑", sans-serif; color: #000; font-weight: bold; }
   h2 { font-size: 15pt; margin: 14px 0 8px; page-break-after: avoid; }
   h3 { font-size: 12pt; margin: 10px 0 4px; page-break-after: avoid; }
   h4 { font-size: 10.5pt; margin: 7px 0 3px; page-break-after: avoid; }
@@ -28,14 +29,14 @@
   table { border-collapse: collapse; width: 100%; margin: 7px 0; font-size: 9.5pt; }
   th, td { border: 1px solid #000; padding: 3px 6px; text-align: left; vertical-align: top; }
   th { font-weight: bold; }
-  .cover { text-align: center; padding-top: 32mm; }
-  .cover .school { font-size: 15pt; margin-bottom: 60px; }
-  .cover .title1 { font-size: 30pt; font-weight: bold; }
-  .cover .title2 { font-size: 30pt; font-weight: bold; margin-top: 12px; }
+  .cover { text-align: center; padding-top: 52mm; font-family: "Microsoft YaHei", "微软雅黑", sans-serif; }
+  .cover .school { display: none; }
+  .cover .title1 { font-size: 28pt; font-weight: bold; letter-spacing: 1px; }
+  .cover .title2 { font-size: 28pt; font-weight: bold; letter-spacing: 4px; margin-top: 14px; }
   .cover .rule { display: none; }
-  .cover .info { margin-top: 90px; font-size: 15pt; line-height: 2.4; }
-  .cover .info span { display: inline-block; min-width: 240px; text-align: left; }
-  .cover .date { margin-top: 70px; font-size: 13pt; }
+  .cover .info { margin-top: 62mm; font-size: 14pt; line-height: 2.2; }
+  .cover .info span { display: inline; text-align: left; }
+  .cover .date { margin-top: 16mm; font-size: 14pt; }
   .abstract p, .callout, .note { margin: 8px 0; }
   .kw { margin-top: 8px; }
   .toc li { margin: 7px 0; }
