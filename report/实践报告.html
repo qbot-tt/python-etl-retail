@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>大数据应用综合实习II 实验报告</title>
+<style>
+  /* 朴素正文风格：仅字体样式（字体族/字号/加粗/行距），不使用颜色、背景、装饰边框与卡片 */
+  @page { size: A4; margin: 17mm 16mm 14mm 16mm; @bottom-center { content: "— " counter(page) " —"; font-size: 9pt; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "SimSun", "宋体", serif;
+    color: #000;
+    font-size: 9.8pt;
+    line-height: 1.45;
+  }
+  .page { position: relative; }
+  .page.cover-page { page-break-after: always; }
+  .figure, table, .code, .kpi-row { page-break-inside: avoid; }
+  h1, h2, h3, h4 { font-family: "SimHei", "黑体", sans-serif; color: #000; font-weight: bold; }
+  h2 { font-size: 15pt; margin: 14px 0 8px; page-break-after: avoid; }
+  h3 { font-size: 12pt; margin: 10px 0 4px; page-break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 7px 0 3px; page-break-after: avoid; }
+  p { margin: 4px 0; text-align: justify; }
+  ul, ol { margin: 4px 0 4px 20px; }
+  li { margin: 2px 0; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; }
+  table { border-collapse: collapse; width: 100%; margin: 7px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #000; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { font-weight: bold; }
+  .cover { text-align: center; padding-top: 32mm; }
+  .cover .school { font-size: 15pt; margin-bottom: 60px; }
+  .cover .title1 { font-size: 30pt; font-weight: bold; }
+  .cover .title2 { font-size: 30pt; font-weight: bold; margin-top: 12px; }
+  .cover .rule { display: none; }
+  .cover .info { margin-top: 90px; font-size: 15pt; line-height: 2.4; }
+  .cover .info span { display: inline-block; min-width: 240px; text-align: left; }
+  .cover .date { margin-top: 70px; font-size: 13pt; }
+  .abstract p, .callout, .note { margin: 8px 0; }
+  .kw { margin-top: 8px; }
+  .toc li { margin: 7px 0; }
+  .toc a { color: #000; text-decoration: none; }
+  .toc .dot { display: none; }
+  .figure { text-align: center; margin: 12px 0; }
+  .figure svg { max-width: 100%; }
+  .caption { font-size: 9.5pt; margin-top: 4px; }
+  .code { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; line-height: 1.5; white-space: pre-wrap; word-break: break-all; margin: 8px 0; }
+  .kpi-row { margin: 8px 0; }
+  .kpi { display: inline; margin-right: 16px; }
+  .kpi .num { font-weight: bold; }
+  .kpi .lab { font-size: 9pt; }
+  .small { font-size: 9.5pt; }
+  .foot-note { font-size: 9pt; margin-top: 4px; }
+  .two-col { display: flex; gap: 16px; }
+  .two-col > div { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- ============ 封面 ============ -->
+<section class="page cover-page">
+  <div class="cover">
+    <div class="school">大数据应用综合实习 II</div>
+    <div class="title1">大数据应用综合实习II</div>
+    <div class="title2">实验报告</div>
+    <div class="rule"></div>
+    <div class="info">
+      <div><span>姓名：</span>____________________</div>
+      <div><span>学号：</span>____________________</div>
+    </div>
+    <div class="date">2026 年 12 月</div>
+  </div>
+</section>
+
+<!-- ============ 摘要 + 目录 ============ -->
+<section class="page">
+  <h2>摘要</h2>
+  <div class="abstract">
+    <p>本报告围绕零售业务场景，完成了一套可运行、可复现的 <b>Python ETL 数据采集与业务分析系统</b>。系统对接后台服务日志与公开电商业务数据集（事实表与维表共六份 CSV），通过分层架构将数据清洗、转换后写入 MySQL 数据仓库，并同步导出 CSV 备份；在此基础上构建 ADS 业务分析层，将采集数据转化为可解释的经营洞察。</p>
+    <p>项目单次处理数据规模约 <b>15 万行</b>（订单 50,000、订单明细 87,635、商品 108、门店 38、客户 8,000、月度目标 1,368、服务日志 3,072），通过文件级增量、UPSERT 幂等写入、失败重试与批量事务等机制保证处理有效性与结果可复现。分析层产出 10 张 ADS 表，揭示销售额、支付/渠道结构、地域分布、客户分层、门店与商品排行等业务结论。所有代码均通过 30 项自动化测试，并在本地 MySQL 8.0 完成全链路实测。</p>
+    <p class="kw"><b>关键词：</b>ETL；数据仓库；增量采集；幂等；业务分析；Python；MySQL</p>
+  </div>
+
+  <h2>目录</h2>
+  <ol class="toc">
+    <li><a href="#s1">项目背景与需求</a><span class="dot"></span></li>
+    <li><a href="#s2">数据环境与技术选型</a><span class="dot"></span></li>
+    <li><a href="#s3">系统架构与实现</a><span class="dot"></span></li>
+    <li><a href="#s4">数据质量与有效性验证</a><span class="dot"></span></li>
+    <li><a href="#s5">分析结果与业务洞察</a><span class="dot"></span></li>
+    <li><a href="#s6">代码说明与运行方式</a><span class="dot"></span></li>
+    <li><a href="#s7">AI 辅助使用说明</a><span class="dot"></span></li>
+    <li><a href="#s8">总结与反思</a><span class="dot"></span></li>
+    <li><a href="#s9">附录</a><span class="dot"></span></li>
+  </ol>
+</section>
+
+<!-- ============ 1 背景与需求 ============ -->
+<section class="page">
+  <h2 id="s1">一、项目背景与需求</h2>
+  <h3>1.1 课程要求</h3>
+  <p>《大数据应用综合实习 II》为大四实践课，要求学生结合就业、实习或升学方向自主选题，完成一项大数据应用实践项目，提交<b>实践报告（PDF）+ 代码</b>。评分导向聚焦三个维度：</p>
+  <ul>
+    <li><b>数据量大 + 处理有效</b>：处理规模可观的数据集，施加有效的清洗、转换、分析流程；</li>
+    <li><b>技术新 + 用得扎实</b>：采用前沿技术并真正用好、用透；</li>
+    <li><b>业务深 + 技术落地</b>：业务逻辑深入，专业技术手段有效支撑业务目标。</li>
+  </ul>
+  <p>课程明确"不追求面面俱到，鼓励单点突破"，代码需可运行、可复现，报告需清晰说明问题、方法、结果与反思。</p>
+
+  <h3>1.2 业务场景</h3>
+  <p>项目参考零售业务数据链路架构：数据源产生业务记录 → Python ETL 采集 → 写入数仓 MySQL + CSV 文件备份 → ADS 层业务分析。本实习以<b>就业导向的数据开发/ETL 工程场景</b>为切入点，将上述链路完整落地为工程化项目，并以事实表 + 维表的星型结构支撑多维分析。</p>
+
+  <div class="figure">
+    <svg viewBox="0 0 640 250" width="640" height="250" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <rect x="8" y="8" width="624" height="234" rx="8" fill="#FFFFFF" stroke="#000000"/>
+      <text x="24" y="34" font-size="13" font-weight="bold" fill="#000000">数据源层</text>
+      <g fill="#FFFFFF" stroke="#000000" stroke-width="1.5">
+        <rect x="24" y="48" width="150" height="46" rx="5"/>
+        <rect x="24" y="106" width="150" height="46" rx="5"/>
+        <rect x="24" y="164" width="150" height="46" rx="5"/>
+      </g>
+      <text x="99" y="68" font-size="11" text-anchor="middle" fill="#000000">后台服务日志</text>
+      <text x="99" y="83" font-size="9" text-anchor="middle" fill="#000000">data_log/*.log</text>
+      <text x="99" y="126" font-size="11" text-anchor="middle" fill="#000000">订单与明细事实</text>
+      <text x="99" y="141" font-size="9" text-anchor="middle" fill="#000000">fact_订单 / 订单明细</text>
+      <text x="99" y="184" font-size="11" text-anchor="middle" fill="#000000">商品/门店/客户维表</text>
+      <text x="99" y="199" font-size="9" text-anchor="middle" fill="#000000">dim_* / 月度目标</text>
+      <text x="255" y="34" font-size="13" font-weight="bold" fill="#000000">ETL 采集层</text>
+      <rect x="240" y="48" width="160" height="162" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+      <text x="320" y="78" font-size="12" font-weight="bold" text-anchor="middle" fill="#000000">Python ETL</text>
+      <text x="320" y="100" font-size="9.5" text-anchor="middle" fill="#000000">解析 → 清洗 → 转换</text>
+      <text x="320" y="120" font-size="9.5" text-anchor="middle" fill="#000000">维表关联 → 增量比对</text>
+      <text x="320" y="140" font-size="9.5" text-anchor="middle" fill="#000000">批量 UPSERT → CSV 备份</text>
+      <text x="320" y="168" font-size="9" text-anchor="middle" fill="#000000">model / service / util 分层</text>
+      <text x="320" y="186" font-size="9" text-anchor="middle" fill="#000000">统一入口 main.py</text>
+      <text x="435" y="34" font-size="13" font-weight="bold" fill="#000000">存储与分析层</text>
+      <g fill="#FFFFFF" stroke="#000000" stroke-width="1.5">
+        <rect x="425" y="48" width="196" height="46" rx="5"/>
+        <rect x="425" y="106" width="196" height="46" rx="5"/>
+        <rect x="425" y="164" width="196" height="46" rx="5"/>
+      </g>
+      <text x="523" y="68" font-size="11" text-anchor="middle" fill="#000000">MySQL 数仓 retail</text>
+      <text x="523" y="83" font-size="9" text-anchor="middle" fill="#000000">事实表 + 维表 + metadata 监控</text>
+      <text x="523" y="126" font-size="11" text-anchor="middle" fill="#000000">ADS 业务分析层</text>
+      <text x="523" y="141" font-size="9" text-anchor="middle" fill="#000000">10 张 ads_* 分析表</text>
+      <text x="523" y="184" font-size="11" text-anchor="middle" fill="#000000">CSV 文件备份</text>
+      <text x="523" y="199" font-size="9" text-anchor="middle" fill="#000000">output/ 目录</text>
+      <g stroke="#000000" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+        <path d="M174 71 L238 71"/><path d="M174 129 L238 129"/><path d="M174 187 L238 187"/>
+        <path d="M400 100 L423 71"/><path d="M400 129 L423 129"/><path d="M400 158 L423 187"/>
+      </g>
+      <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#000000"/></marker></defs>
+    </svg>
+    <div class="caption">图 1-1　零售业务 ETL 总体架构（数据源 → 采集 → 存储与分析）</div>
+  </div>
+
+  <h3>1.3 本报告要回答的问题</h3>
+  <p>围绕"问题—方法—结果—反思"四个层面：如何把多份异构数据稳定地汇聚到数仓并保证维表自关联（问题），采用何种架构与增量策略保证有效性与幂等（方法），处理了多大规模数据、得到哪些业务结论（结果），以及方案的局限与改进方向（反思）。</p>
+</section>
+
+<!-- ============ 2 数据环境 ============ -->
+<section class="page">
+  <h2 id="s2">二、数据环境与技术选型</h2>
+  <h3>2.1 数据源概况</h3>
+  <p>业务数据采用公开数据集 <b>CN_Ecommerce_Ops</b>（来源：GitHub 仓库 <code>hccccc01333/powerbi-retail-analysis</code> 的 <code>LearningData/CN_Ecommerce_Ops</code> 目录），覆盖 2023-01-01 至 2025-12-31，含事实表与维表共七张 CSV；本项目将其中六张落地到数仓。服务日志的数据维度从同一数据集采样，保证三源一致。</p>
+  <table>
+    <tr><th>数据源</th><th>目录 / 文件</th><th>格式</th><th>规模</th><th>目标表</th></tr>
+    <tr><td>后台服务日志</td><td>data_log/（3 个文件）</td><td>制表符分隔 .log</td><td>3,072 行</td><td>backend_logs</td></tr>
+    <tr><td>订单事实</td><td>fact_订单.csv</td><td>CSV</td><td>50,000 单</td><td>orders</td></tr>
+    <tr><td>订单明细事实</td><td>fact_订单明细.csv</td><td>CSV</td><td>87,635 行</td><td>orders_detail</td></tr>
+    <tr><td>商品维表</td><td>dim_商品.csv</td><td>CSV</td><td>108 个</td><td>sys_barcode</td></tr>
+    <tr><td>门店维表</td><td>dim_门店.csv</td><td>CSV</td><td>38 家</td><td>dim_store</td></tr>
+    <tr><td>客户维表</td><td>dim_客户.csv</td><td>CSV</td><td>8,000 个</td><td>dim_customer</td></tr>
+    <tr><td>月度目标事实</td><td>fact_月度目标.csv</td><td>CSV</td><td>1,368 行</td><td>fact_monthly_target</td></tr>
+  </table>
+  <p class="small">合计约 15 万行。订单/明细通过订单 ID 关联；明细商品 ID 与商品维表、订单门店 ID 与门店维表、订单客户 ID 与客户维表均为同源自关联，商品匹配率 100%。支付方式含微信支付、支付宝、货到付款、花呗、京东白条、银行卡六种；销售渠道含线下门店、天猫旗舰店、抖音小店、京东自营、拼多多、企业团购六种。</p>
+
+  <h3>2.2 技术选型</h3>
+  <table>
+    <tr><th>层次</th><th>技术</th><th>选用理由</th></tr>
+    <tr><td>开发语言</td><td>Python 3.13</td><td>生态完善，CSV/文件处理便捷，适合 ETL 脚本；已验证 3.8+ 兼容</td></tr>
+    <tr><td>数据库驱动</td><td>PyMySQL</td><td>纯 Python 实现，轻量，支持参数化查询与事务</td></tr>
+    <tr><td>数据仓库</td><td>MySQL 8.0</td><td>本地可用，支持 UPSERT、窗口函数与 SQL 聚合</td></tr>
+    <tr><td>数据模型</td><td>事实表 + 维表星型结构</td><td>订单/明细/月度目标为事实，商品/门店/客户为维，支撑多维分析</td></tr>
+    <tr><td>分析计算</td><td>SQL 侧聚合</td><td>在数据库侧完成 15 万行聚合，避免全量数据拉入 Python 内存</td></tr>
+    <tr><td>备份格式</td><td>CSV（utf-8-sig）</td><td>通用、可直接用 Excel 打开，作为数据库之外的可核查副本</td></tr>
+    <tr><td>测试</td><td>unittest</td><td>标准库，无额外依赖，覆盖单元与 dry-run 集成测试</td></tr>
+  </table>
+  <div class="note">技术策略说明：本项目的"深度"聚焦于<b>工程化 ETL 的可靠性</b>与<b>星型模型下业务分析的可解释性</b>两个单点，而非堆砌新技术。课程鼓励单点突破，因此把增量幂等、失败容错、维表关联、质量校验与业务洞察做扎实，是符合评分导向的取舍。</div>
+
+  <h3>2.3 环境与依赖</h3>
+  <ul>
+    <li>Python 3.8+（实测 3.13），虚拟环境 <code>.venv</code>，依赖 <code>pymysql</code>；</li>
+    <li>MySQL 8.0，本地 <code>localhost:3306</code>，账号 <code>root</code>，密码在 <code>config/project_config.py</code> 中配置（仓库中脱敏为占位符，本地运行前填回实际值）；</li>
+    <li>数据库 <code>metadata</code>（增量监控）、<code>retail</code>（数仓与分析）需预先存在，表由程序自动创建；</li>
+    <li>连接参数集中在 <code>config/project_config.py</code>，改配置无需改动业务代码。</li>
+  </ul>
+</section>
+
+<!-- ============ 3 架构与实现 ============ -->
+<section class="page">
+  <h2 id="s3">三、系统架构与实现</h2>
+  <h3>3.1 分层设计</h3>
+  <p>代码按"数据模型 → 采集服务 → 统一入口"单向分层，服务之间互不调用，输出统一由 <code>main.py</code> 调度：</p>
+  <div class="figure">
+    <svg viewBox="0 0 600 210" width="600" height="210" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <g stroke="#000000" stroke-width="1.4" fill="#FFFFFF">
+        <rect x="20" y="20" width="560" height="40" rx="5"/>
+        <rect x="20" y="75" width="560" height="40" rx="5"/>
+        <rect x="20" y="130" width="560" height="40" rx="5"/>
+      </g>
+      <text x="300" y="45" font-size="12" font-weight="bold" text-anchor="middle" fill="#000000">统一入口层　main.py（--source / --dry-run / --force）</text>
+      <text x="300" y="100" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#000000">采集/分析服务层　logs_service · ecommerce_service · analytics_service · base_service</text>
+      <text x="300" y="155" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#000000">基础层　model（电商/日志解析器）· util（文件/日志/MySQL/时间）· config</text>
+      <g stroke="#000000" stroke-width="1.5" fill="none" marker-end="url(#a2)">
+        <path d="M300 60 L300 73"/><path d="M300 115 L300 128"/>
+      </g>
+      <defs><marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#000000"/></marker></defs>
+    </svg>
+    <div class="caption">图 3-1　代码分层结构（调用链单向，无环依赖）</div>
+  </div>
+
+  <h3>3.2 两路采集实现</h3>
+  <h4>（1）服务日志采集</h4>
+  <p>按制表符拆分日志行，解析时间、级别、模块、地域、正文等字段，写入 <code>retail.backend_logs</code>。按文件名对照 <code>metadata.backend_logs_monitor</code> 做增量。</p>
+  <h4>（2）电商数据集采集（事实 + 维表）</h4>
+  <p>先读 <code>dim_商品</code>、<code>dim_门店</code> 进内存字典，再逐行解析六份 CSV：订单事实补全门店名称与地区，明细事实以商品 ID 关联商品维表补全名称、标价、类目与品牌，客户与月度目标直接落表。明细以源文件 <code>订单明细ID</code> 为主键，保留同一订单内同一商品的多次购买记录。增量记录在 <code>metadata.ecommerce_monitor</code>。</p>
+
+  <h3>3.3 增量与容错机制</h3>
+  <ol>
+    <li><b>文件级增量</b>：每个源按文件名与监控表比对，只处理新增文件，重复运行安全。</li>
+    <li><b>成功才登记</b>：单文件处理成功后才写入监控表；解析或写库失败记录 ERROR 日志，不登记该文件，下次自动重试——无静默失败。</li>
+    <li><b>重试与事务</b>：数据库连接与关键写入默认重试 3 次（间隔 1 秒）；批量写入按 1000 行提交，失败整体回滚。</li>
+    <li><b>UPSERT 幂等</b>：订单按订单 ID、明细按明细 ID、维表按各自主键更新，配合文件级增量实现重复执行结果一致。</li>
+    <li><b>CSV 延迟创建</b>：仅在有数据行时才创建备份文件并用秒级时间戳命名，避免全跳过时生成空文件覆盖历史备份。</li>
+  </ol>
+
+  <h3>3.4 ADS 业务分析层</h3>
+  <p>分析在 MySQL 侧用 SQL 聚合完成，结果写入 10 张 <code>ads_*</code> 表并导出 CSV。每次运行先清空再全量重算，保证可复现。</p>
+  <table>
+    <tr><th>分析表</th><th>内容</th><th>行数</th></tr>
+    <tr><td>ads_business_summary</td><td>核心 KPI（订单量、销售额、客单价、门店数、毛利、峰值时段等）</td><td>1</td></tr>
+    <tr><td>ads_daily_sales</td><td>每日销售汇总</td><td>1,096</td></tr>
+    <tr><td>ads_store_sales</td><td>门店销售排行</td><td>38</td></tr>
+    <tr><td>ads_hourly_sales</td><td>时段销售分布</td><td>24</td></tr>
+    <tr><td>ads_product_sales</td><td>商品热销榜与毛利</td><td>108</td></tr>
+    <tr><td>ads_payment_sales</td><td>支付方式分布与占比</td><td>6</td></tr>
+    <tr><td>ads_region_sales</td><td>省市地域销售分布</td><td>19</td></tr>
+    <tr><td>ads_channel_sales</td><td>销售渠道分布与占比</td><td>6</td></tr>
+    <tr><td>ads_customer_value</td><td>客户等级价值分层</td><td>4</td></tr>
+    <tr><td>ads_order_status</td><td>订单状态分布</td><td>5</td></tr>
+  </table>
+</section>
+
+<!-- ============ 4 数据质量 ============ -->
+<section class="page">
+  <h2 id="s4">四、数据质量与有效性验证</h2>
+  <h3>4.1 自动化测试</h3>
+  <p>共 <b>30 项</b>测试，覆盖文件/时间/日志/MySQL 工具、电商数据集模型与自关联、日志与旧源模型、CSV 备份、dry-run 集成与分析 SQL 定义。</p>
+  <div class="code">$ .venv/Scripts/python.exe -m unittest discover -s tests -p "test_*.py"
+Ran 30 tests in ...
+OK</div>
+
+  <h3>4.2 全链路实测结果</h3>
+  <table>
+    <tr><th>环节</th><th>结果</th></tr>
+    <tr><td>离线演练（dry-run）</td><td>解析 150,221 行，0 失败</td></tr>
+    <tr><td>正式采集写入</td><td>订单 50,000 + 明细 87,635 + 商品 108 + 门店 38 + 客户 8,000 + 目标 1,368 + 日志 3,072</td></tr>
+    <tr><td>二次运行（幂等）</td><td>9 个文件全部跳过，目标表行数不变</td></tr>
+    <tr><td>强制重跑电商源</td><td>重新写入后明细仍为 87,635 行，UPSERT 幂等生效</td></tr>
+    <tr><td>分析可复现性</td><td>连续两次运行，ADS 表行数一致（108 / 38）</td></tr>
+  </table>
+
+  <h3>4.3 数据质量核查与结论</h3>
+  <div class="callout"><b>关键改进：商品维表自关联，匹配率 100%</b><br>
+    订单明细的商品 ID 与 <code>dim_商品</code> 同源，87,635 条明细全部匹配（100%），孤儿明细 0 条。此前版本使用独立条码库快照与订单交叉匹配，匹配率仅约 2.8%；本版本通过"事实表与维表取自同一数据集"从根源消除该问题，不需要外部条码补全。</div>
+  <div class="callout"><b>明细保真：536 组同单同商品多次购买</b><br>
+    源数据中存在 536 组"同一订单、同一商品"的两条明细（数量与金额不同）。原主键设计会将其合并而丢失 537 行；改用源 <code>订单明细ID</code> 作为主键后全部保留，明细行数与源文件一致（87,635）。</div>
+  <p>其他质量指标：日志级别分布 INFO 2,578 / WARN 392 / ERROR 102，可用于运维告警；订单状态中已完成 43,459 单（86.9%），已取消订单金额为 0；客户维表 8,000 个客户中 7,981 个有下单记录。</p>
+
+  <h3>4.4 处理过程中修复的缺陷</h3>
+  <ul>
+    <li>MySQL 8.0 <code>only_full_group_by</code> 约束导致分析 SQL 报错——改写 top_store 子查询；</li>
+    <li>ADS 门店表 <code>store_id</code> 为 INT 与数据集字符串门店 ID 不兼容——改为 VARCHAR；</li>
+    <li>明细主键冲突导致 537 行丢失——改用源明细 ID 作为主键；</li>
+    <li>CSV 备份原按分钟命名且立即创建，全跳过时会生成空文件覆盖完整备份——改为延迟创建 + 秒级时间戳，并补充回归测试；</li>
+    <li>分析毛利计算由"单价差×数量"改为直接取数据集 <code>毛利额</code> 字段，避免口径误差。</li>
+  </ul>
+</section>
+
+<!-- ============ 5 分析结果 ============ -->
+<section class="page">
+  <h2 id="s5">五、分析结果与业务洞察</h2>
+  <p>从 50,000 笔订单、87,635 条商品明细聚合成下列洞察，均可由 <code>ads_*</code> 表复核。</p>
+
+  <h3>5.1 核心 KPI</h3>
+  <div class="kpi-row">
+    <div class="kpi"><div class="num">¥1.05 亿</div><div class="lab">总销售额</div></div>
+    <div class="kpi"><div class="num">50,000</div><div class="lab">订单数</div></div>
+    <div class="kpi"><div class="num">¥2,104.81</div><div class="lab">客单价</div></div>
+    <div class="kpi"><div class="num">38</div><div class="lab">门店数</div></div>
+    <div class="kpi"><div class="num">¥3,838 万</div><div class="lab">总毛利</div></div>
+  </div>
+  <p class="small">覆盖 108 种商品、7,981 个下单客户，平均连带 1.75 种/单，峰值时段为 13 时，销售额最高门店为杭州市体验店，退款总额 ¥745,539.14。</p>
+
+  <h3>5.2 支付与渠道结构</h3>
+  <div class="figure">
+    <svg viewBox="0 0 600 200" width="600" height="200" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+      <g font-size="10" fill="#000000">
+        <text x="10" y="27">花呗 16.8%</text><text x="10" y="57">微信 16.8%</text>
+        <text x="10" y="87">货到付款 16.7%</text><text x="10" y="117">支付宝 16.7%</text>
+        <text x="10" y="147">京东白条 16.5%</text><text x="10" y="177">银行卡 16.4%</text>
+      </g>
+      <g fill="#000000">
+        <rect x="135" y="15" width="101" height="16"/><rect x="135" y="45" width="101" height="16"/>
+        <rect x="135" y="75" width="100" height="16"/><rect x="135" y="105" width="100" height="16"/>
+        <rect x="135" y="135" width="99" height="16"/><rect x="135" y="165" width="99" height="16"/>
+      </g>
+      <g font-size="9" fill="#000000">
+        <text x="245" y="27">¥17,721,800</text><text x="245" y="57">¥17,671,043</text>
+        <text x="245" y="87">¥17,621,005</text><text x="245" y="117">¥17,541,004</text>
+        <text x="245" y="147">¥17,392,168</text><text x="245" y="177">¥17,293,394</text>
+      </g>
+    </svg>
+    <div class="caption">图 5-1　六种支付方式销售额高度均衡（各占 16.4%~16.8%）</div>
+  </div>
+  <p>六种支付方式金额占比极为接近，无单一主导方式；花呗客单价最高（¥2,125.17），支付宝最低（¥2,086.72）。渠道结构同样均衡：线下门店占 17.1% 居首，抖音小店客单价最高（¥2,121.20）。</p>
+
+  <h3>5.3 地域与时段分布</h3>
+  <div class="two-col">
+    <div>
+      <svg viewBox="0 0 300 190" width="300" height="190" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+        <text x="8" y="16" font-size="11" font-weight="bold" fill="#000000">销售额 TOP5 城市（万元）</text>
+        <g font-size="9.5" fill="#000000">
+          <text x="8" y="42">杭州</text><text x="8" y="72">重庆</text><text x="8" y="102">天津</text><text x="8" y="132">西安</text><text x="8" y="162">深圳</text>
+        </g>
+        <g fill="#000000">
+          <rect x="52" y="32" width="200" height="14"/><rect x="52" y="62" width="196" height="14"/>
+          <rect x="52" y="92" width="194" height="14"/><rect x="52" y="122" width="193" height="14"/>
+          <rect x="52" y="152" width="192" height="14"/>
+        </g>
+        <g font-size="9" fill="#000000">
+          <text x="256" y="43">584.2</text><text x="256" y="73">573.3</text><text x="256" y="103">566.4</text><text x="256" y="133">564.4</text><text x="256" y="163">560.2</text>
+        </g>
+      </svg>
+      <div class="caption">图 5-2　头部城市销售额接近，地域集中度低</div>
+    </div>
+    <div>
+      <svg viewBox="0 0 300 190" width="300" height="190" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+        <text x="8" y="16" font-size="11" font-weight="bold" fill="#000000">时段订单量 TOP5（单数）</text>
+        <g font-size="9.5" fill="#000000">
+          <text x="8" y="42">13时</text><text x="8" y="72">3时</text><text x="8" y="102">20时</text><text x="8" y="132">0时</text><text x="8" y="162">5时</text>
+        </g>
+        <g fill="#000000">
+          <rect x="52" y="32" width="200" height="14"/><rect x="52" y="62" width="198" height="14"/>
+          <rect x="52" y="92" width="197" height="14"/><rect x="52" y="122" width="197" height="14"/>
+          <rect x="52" y="152" width="196" height="14"/>
+        </g>
+        <g font-size="9" fill="#000000">
+          <text x="256" y="43">2168</text><text x="256" y="73">2146</text><text x="256" y="103">2140</text><text x="256" y="133">2138</text><text x="256" y="163">2132</text>
+        </g>
+      </svg>
+      <div class="caption">图 5-3　全天订单分布均匀，无显著峰值</div>
+    </div>
+  </div>
+
+  <h3>5.4 门店、商品与客户</h3>
+  <ul>
+    <li><b>头部门店</b>：杭州市体验店销售额居首（¥5,842,052.76、2,760 单）；各门店规模接近，无极端头部效应。</li>
+    <li><b>商品结构</b>：星澜大米销量最高（1,124 件），北岛洗发水 Pro 毛利贡献最高（¥530,052.71）。</li>
+    <li><b>客户分层</b>：普通客户 4,427 人贡献 ¥58,529,861.19（占 55.6%），金卡客户客单价最高（¥2,158.82）。</li>
+  </ul>
+  <div class="note">业务含义：本数据集呈"多渠道、多支付方式、全天均衡"的经营特征，头部集中度低。运营上可重点经营高客单价的金卡客户与花呗/抖音渠道，同时关注已取消（1,400 单）与已退款（1,498 单）订单的转化与售后流程优化。</div>
+</section>
+
+<!-- ============ 6 代码说明 ============ -->
+<section class="page">
+  <h2 id="s6">六、代码说明与运行方式</h2>
+  <h3>6.1 目录结构</h3>
+  <div class="code">venv-elt/
+├── main.py                    统一调度入口（--source/--dry-run/--force）
+├── config/project_config.py   统一配置：路径/连接/表结构/批次
+├── model/                     数据模型：电商数据集 / 日志解析器
+├── util/                      基础工具：文件/日志/MySQL/时间
+├── service/                   采集与分析服务
+│   ├── ecommerce_service.py    电商数据集采集（事实+维表）
+│   ├── logs_service.py  analytics_service.py  base_service.py
+├── tools/generate_backend_logs.py  日志生成器（从数据集采样维度值）
+├── tests/                     30 项单元与集成测试
+├── data_log/ data_ecommerce/  数据源目录
+├── output/                    CSV 备份输出
+└── README.md                  部署与运行说明</div>
+
+  <h3>6.2 运行方式</h3>
+  <div class="code"># 1. 创建并激活虚拟环境，安装依赖
+python -m venv .venv
+.venv/Scripts/activate
+pip install pymysql
+
+# 2. 准备 MySQL 数据库（表由程序自动创建）
+# 密码在 config/project_config.py 中配置，命令行按本机实际密码输入
+mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS metadata;"
+mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS retail;"
+
+# 3. 运行
+python main.py                          # 全量增量采集 + 分析
+python main.py --source ecommerce       # 只采集电商数据集
+python main.py --source analytics       # 只重算分析
+python main.py --dry-run                # 离线演练，不连库
+python main.py --force                  # 强制重跑（慎用）
+
+# 4. 测试
+python -m unittest discover -s tests -p "test_*.py"</div>
+  <p class="small">运行日志输出到 <code>logs/pyetl-*.log</code>；CSV 备份在 <code>output/</code> 对应子目录。编码 utf-8-sig，Excel 可直接打开。</p>
+
+  <h3>6.3 代码仓库</h3>
+  <div class="callout"><b>代码仓库链接：</b>（提交前填写）<br>
+    代码位于本地项目目录 <code>C:/Users/ASUS/Desktop/pythonETL_11_28/venv-elt/</code>，仓库中已包含 <code>README.md</code>，说明环境依赖、部署步骤、运行命令、增量机制与常见问题。提交报告前请将代码推送到 Git 平台，并将仓库链接填入此处。</div>
+  <p class="small">说明：项目当前尚未配置 git remote，为避免虚假信息，此处保留待补充占位；所有源码、数据与 README 均已在本机完成实测。</p>
+</section>
+
+<!-- ============ 7 AI 辅助说明 ============ -->
+<section class="page">
+  <h2 id="s7">七、AI 辅助使用说明</h2>
+  <p>按课程要求，如实说明 AI 工具的使用情况。本项目的开发过程中使用了 AI 工具辅助，具体如下。</p>
+
+  <h3>7.1 使用的 AI 工具</h3>
+  <ul>
+    <li><b>工具</b>：WorkBuddy（内置大模型，Hunyuan Hy），配合"大数据开发工程师工作台专家"角色；</li>
+    <li><b>辅助形式</b>：对话式协作——由本人提出需求与决策，AI 给出方案与代码，本人审阅、运行、验证后整合。</li>
+  </ul>
+
+  <h3>7.2 辅助环节、用途与占比</h3>
+  <table>
+    <tr><th>辅助环节</th><th>具体用途</th><th>AI 参与程度</th><th>本人工作</th></tr>
+    <tr><td>需求与文档解析</td><td>阅读课程说明 PDF、封面 DOCX，提取评分导向与格式要求</td><td>高</td><td>确认要求、决定范围与取舍</td></tr>
+    <tr><td>数据源选型</td><td>检索可用公开数据集，核验字段、规模、关联完整性</td><td>中</td><td>决定采用自关联电商数据集，确认来源与口径</td></tr>
+    <tr><td>代码编写</td><td>配置、模型解析、采集/分析服务、工具函数、测试用例的初稿</td><td>高</td><td>逐段审阅、理解逻辑、按业务调整</td></tr>
+    <tr><td>调试与修复</td><td>定位主键冲突、SQL 兼容、字段类型、CSV 覆盖等缺陷并给出修法</td><td>高</td><td>复现问题、确认根因、验证修复</td></tr>
+    <tr><td>数据分析</td><td>编写 SQL 探查数据分布、核对匹配率与明细行数</td><td>中</td><td>解释结论、判断口径、决定处理策略</td></tr>
+    <tr><td>报告撰写</td><td>报告结构、图表与文字初稿</td><td>中</td><td>核对数据与代码一致、定稿</td></tr>
+  </table>
+  <p class="small">整体而言，AI 在"代码编写与调试"环节参与较多，在"需求决策、数据源取舍、业务判断与结论解释"环节以本人为主。所有 AI 产出均经本人理解、运行验证与整合。</p>
+
+  <h3>7.3 真实性与一致性声明</h3>
+  <div class="note">
+    本报告中的全部数据（行数、金额、占比、测试结果）均来自本地 MySQL 实际查询与程序运行结果，与代码逻辑一致；业务数据采用公开数据集 CN_Ecommerce_Ops 并在第二章如实标明来源，未编造数据、文献或链接。代码仓库链接因尚未推送而明确标注为"待补充"，未虚构 URL。AI 仅作为辅助工具，核心工作（选题决策、技术取舍、结果验证、结论解释）由本人完成，本人能够解释系统各环节的原理与实现逻辑。
+  </div>
+</section>
+
+<!-- ============ 8 总结反思 ============ -->
+<section class="page">
+  <h2 id="s8">八、总结与反思</h2>
+  <h3>8.1 成果总结</h3>
+  <p>项目完整落地了"日志 + 电商数据集（事实与维表）→ Python ETL → MySQL 数仓 + CSV 备份 → ADS 业务分析"的零售数据链路，单次处理约 15 万行数据。通过文件级增量、UPSERT 幂等、失败重试、批量事务与质量校验，保证了处理的有效性与可复现性；事实表与维表同源关联，商品匹配率从约 2.8% 提升至 100%。10 张 ADS 表将原始数据转化为可解释的经营洞察。30 项测试全部通过，全链路在本地 MySQL 8.0 实测成功，二次运行幂等、分析可复现。代码结构清晰、README 完整，满足"可运行、可复现"要求。</p>
+
+  <h3>8.2 不足与改进方向</h3>
+  <ul>
+    <li><b>调度与监控</b>：当前由命令行手动触发，后续可引入定时调度与失败告警，形成自动化运维闭环。</li>
+    <li><b>维度扩展</b>：数据集提供日期维表与月度目标表但尚未接入分析，后续可补充目标达成率、同比环比等分析。</li>
+    <li><b>质量规则化</b>：本次质量核查以人工 SQL 溯源为主，可沉淀为可配置的质量规则与自动报告。</li>
+    <li><b>可视化呈现</b>：ADS 结果目前以表格/CSV 交付，后续可接入 BI 看板做交互式展示。</li>
+    <li><b>性能 profiling</b>：8.7 万行明细批量写入已可稳定运行，可对更大批量场景补充耗时与资源峰值记录。</li>
+  </ul>
+
+  <h3>8.3 个人收获</h3>
+  <p>通过本项目，系统实践了 ETL 工程从需求分析、架构设计、编码实现到测试验证与业务分析的完整流程，加深了对星型模型、增量幂等、事务一致性、SQL 侧聚合与数据质量口径的理解；也认识到"数据看似异常时先溯源口径与业务语义，再判断是否错误"的工程思维的重要性，以及"事实表与维表同源"对数据质量的决定性影响。</p>
+</section>
+
+<!-- ============ 9 附录 ============ -->
+<section class="page">
+  <h2 id="s9">附录</h2>
+  <h3>附录 A　目标表结构（节选）</h3>
+  <table>
+    <tr><th>表</th><th>关键字段</th><th>用途</th></tr>
+    <tr><td>retail.orders</td><td>order_id, store_id, customer_id, date_ts, pay_total, pay_type, sales_channel, gross_margin</td><td>订单事实表</td></tr>
+    <tr><td>retail.orders_detail</td><td>detail_id, order_id, barcode, name, count, price_per, sale_amount, gross_margin</td><td>订单明细事实表</td></tr>
+    <tr><td>retail.sys_barcode</td><td>code, name, category1/2/3, brand, retail_price, trade_price</td><td>商品维表（与明细自关联）</td></tr>
+    <tr><td>retail.dim_store / dim_customer</td><td>store_id/province/city ；customer_id/customer_level</td><td>门店与客户维表</td></tr>
+    <tr><td>retail.fact_monthly_target</td><td>stat_month, store_id, sales_target, margin_target, order_target</td><td>门店月度目标事实</td></tr>
+    <tr><td>retail.backend_logs</td><td>log_time, log_level, log_module, province, city, log_text</td><td>服务日志</td></tr>
+    <tr><td>metadata.*_monitor</td><td>file_name, process_lines, process_time</td><td>文件级增量监控</td></tr>
+  </table>
+
+  <h3>附录 B　运行后目标表行数（实测）</h3>
+  <table>
+    <tr><th>表</th><th>行数</th><th>表</th><th>行数</th></tr>
+    <tr><td>orders</td><td>50,000</td><td>orders_detail</td><td>87,635</td></tr>
+    <tr><td>sys_barcode</td><td>108</td><td>dim_store</td><td>38</td></tr>
+    <tr><td>dim_customer</td><td>8,000</td><td>fact_monthly_target</td><td>1,368</td></tr>
+    <tr><td>backend_logs</td><td>3,072</td><td>ads_product_sales</td><td>108</td></tr>
+    <tr><td>ads_store_sales</td><td>38</td><td>ads_region_sales</td><td>19</td></tr>
+  </table>
+
+  <h3>附录 C　测试数据口径说明</h3>
+  <ul>
+    <li>订单时间跨度：2023-01-01 至 2025-12-31；销售总额 ¥105,240,412.75，客单价 ¥2,104.81。</li>
+    <li>订单明细含同一订单同一商品的多次购买记录，以源 <code>订单明细ID</code> 为主键保真存储。</li>
+    <li>商品 ID 与商品维表同源，匹配率 100%；已取消订单金额为 0，纳入订单量但不贡献销售额。</li>
+    <li>毛利直接取数据集 <code>毛利额</code> 字段，避免用单价差重算产生口径误差。</li>
+  </ul>
+
+  <h3>附录 D　提交清单</h3>
+  <ul>
+    <li>实践报告 PDF（本文件）；</li>
+    <li>代码仓库（待推送，含 README 与全部源码、测试、数据源）；</li>
+    <li>README.md（部署与运行方式）。</li>
+  </ul>
+  <p class="foot-note" style="margin-top:24px">—— 报告结束 ——</p>
+</section>
+
+</body>
+</html>

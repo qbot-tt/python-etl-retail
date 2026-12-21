@@ -1,0 +1,32 @@
+# 虚拟环境与 Python 缓存
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 数据目录（含公开数据集副本，体积大，不入库；README 已说明来源）
+data_ecommerce/
+data_json/
+data_log/
+data_sql/
+output/
+
+# 运行日志与测试日志
+logs/
+tests/*.log
+
+# 构建产物与 IDE 配置
+build/
+dist/
+.idea/
+.vscode/
+
+# 浏览器打印 PDF 时的临时缓存
+report/_edge_tmp*/
+
+# 其他临时文件
+*.tmp
+ispath.py
+mytest.py
+test_dir/
