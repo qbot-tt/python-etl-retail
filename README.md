@@ -80,6 +80,20 @@ python main.py --source analytics
 
 运行日志输出到 `logs/pyetl-YYYY-MM-HH.log`，同时打印到控制台。
 
+### 定时调度（可选）
+
+项目提供 Windows 任务计划配置脚本 `tools/schedule_task.bat`，默认每天 02:00 自动执行 `python main.py`（无需保持终端开启）。双击或在 CMD 中执行：
+
+```bat
+tools\schedule_task.bat                 :: 注册每日 02:00 任务
+tools\schedule_task.bat /time 03:30     :: 自定义每日执行时间
+tools\schedule_task.bat /uninstall      :: 卸载任务
+```
+
+- 任务名为 `RetailETL_Daily`，可用 `schtasks /Query /TN "RetailETL_Daily" /V /FO LIST` 查看，或在「任务计划程序」（`taskschd.msc`）中管理。
+- 脚本用 `%~dp0..` 自动定位项目根目录，并优先调用 `.venv\Scripts\python.exe`；项目内所有路径基于 `BASE_DIR`，因此不依赖任务计划的工作目录。
+- 若提示权限不足，请以管理员身份运行脚本。定时触发与文件级增量、UPSERT 幂等天然兼容，重复执行不会重复入库；运行记录见 `logs/pyetl-*.log`。
+
 ## 四、代码结构
 
 ```
@@ -96,6 +110,7 @@ service/                   采集服务层
   base_service.py          CSV 备份、UPSERT、统计
 json_service.py            订单 JSON 采集服务（兼容入口）
 tools/generate_backend_logs.py  日志生成器（从数据集采样真实维度值）
+tools/schedule_task.bat         Windows 定时调度配置示例（每日触发 main.py）
 main.py                    统一调度入口
 tests/                     单元测试与 dry-run 集成测试
 data_log/ data_ecommerce/  数据源目录
