@@ -29,7 +29,7 @@
 
 - `ecommerce_monitor`：电商数据集六个文件已处理记录
 - `backend_logs_monitor`：日志已处理文件
-- `file_mirror`、`barcode_monitor`：旧订单 JSON / 条码 SQL 源（保留兼容）
+- `file_mirror`、`barcode_monitor`：订单 JSON / 条码 SQL 兼容源
 
 ## 二、环境要求
 
@@ -72,14 +72,14 @@ config/project_config.py   统一配置（路径、连接、表结构、批次�
 model/                     数据模型层
   ecommerce_model.py       电商数据集模型（订单/明细/商品/门店）
   backend_logs_model.py    日志行解析
-  order_model.py / barcode_model.py   旧 JSON/SQL 源（保留兼容）
+  order_model.py / barcode_model.py   JSON/SQL 兼容模型
 util/                      基础工具：文件、日志、MySQL、时间戳
 service/                   采集服务层
   ecommerce_service.py     电商数据集采集（主源）
   logs_service.py          日志采集
   analytics_service.py     业务分析服务（ADS 层）
   base_service.py          CSV 备份、UPSERT、统计
-json_service.py            旧订单 JSON 采集服务（兼容入口）
+json_service.py            订单 JSON 采集服务（兼容入口）
 tools/generate_backend_logs.py  日志生成器（从数据集采样真实维度值）
 main.py                    统一调度入口
 tests/                     单元测试与 dry-run 集成测试
@@ -126,13 +126,13 @@ output/                    CSV 备份输出
 
 - 30 个单元测试与集成测试全部通过。
 - CSV 备份按秒级时间戳命名且延迟创建：全跳过时不会生成空文件覆盖历史备份。
-- 校验结果：明细与商品维表匹配率 **100%**（87,635 / 87,635），孤儿明细 0 条；旧版条码库快照与订单不匹配的问题已通过同源维表彻底解决。
+- 校验结果：明细与商品维表匹配率 **100%**（87,635 / 87,635），孤儿明细 0 条，事实表与维表同源关联。
 - 连续运行两次：第二次全部文件跳过，目标表行数不变，幂等性验证通过。
 - `data_log/` 下 3 个日志文件共 3,072 行，从电商数据集采样真实订单 ID、门店、省份城市与支付方式生成，正文覆盖订单聚合、商品匹配、门店上传、支付回调等业务场景；可用 `python tools/generate_backend_logs.py` 重新生成（固定随机种子 20261219，结果可复现）。
 
 ## 八、分析结论摘要
 
-从 50,000 笔订单、87,635 条商品明细中得到的业务洞察（可写进实践报告）：
+从 50,000 笔订单、87,635 条商品明细中得到的业务洞察：
 
 - **整体规模**：销售额 ¥105,240,412.75，客单价 ¥2,104.81，覆盖 38 家门店、108 种商品、7,981 个下单客户，总毛利 ¥38,378,194.72，退款 ¥745,539.14。
 - **支付结构**：六种支付方式金额高度均衡（各占 16.4%~16.8%），花呗客单价最高（¥2,125.17），支付宝最低（¥2,086.72）。
