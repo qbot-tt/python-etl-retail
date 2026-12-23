@@ -1,4 +1,4 @@
-"""MySQL 工具测试：需要本地 MySQL（root/your_password），不可用时会跳过。"""
+"""MySQL 工具测试：需要本地 MySQL（密码见 config/project_config.py），不可用时会跳过。"""
 import unittest
 from unittest import TestCase
 
