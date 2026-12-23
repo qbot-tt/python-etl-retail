@@ -42,9 +42,24 @@
 
 ## 三、运行方式
 
+**首次运行前准备数据**（仓库按 `.gitignore` 排除数据目录，不含数据文件）：
+
+1. 从公开数据集仓库 https://github.com/hccccc01333/powerbi-retail-analysis 的 `LearningData/CN_Ecommerce_Ops` 目录下载以下 6 个 CSV，放入项目根目录的 `data_ecommerce/`：
+   `fact_订单.csv`、`fact_订单明细.csv`、`dim_商品.csv`、`dim_门店.csv`、`dim_客户.csv`、`fact_月度目标.csv`。
+2. 生成后台服务日志到 `data_log/`（从上述数据集采样真实维度值，固定随机种子可复现）：
+
+```bash
+python tools/generate_backend_logs.py
+```
+
+若未准备 `data_ecommerce/`，电商源会因目录为空而跳过，无法得到第七节的实测结果。
+
 在 `.venv` 环境中执行：
 
 ```bash
+# 安装依赖（首次）
+.venv\Scripts\pip install -r requirements.txt
+
 # 全量增量采集（默认：日志 + 电商数据集 + 业务分析）
 python main.py
 
