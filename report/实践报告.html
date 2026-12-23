@@ -390,29 +390,31 @@ OK</div>
 ├── tests/                     30 项单元与集成测试
 ├── data_log/ data_ecommerce/  数据源目录
 ├── output/                    CSV 备份输出
+├── requirements.txt           第三方依赖清单（pymysql）
 └── README.md                  部署与运行说明</div>
 
   <h3>6.2 运行方式</h3>
   <div class="code"># 1. 创建并激活虚拟环境，安装依赖
 python -m venv .venv
 .venv/Scripts/activate
-pip install pymysql
+pip install -r requirements.txt
 
-# 2. 准备 MySQL 数据库（表由程序自动创建）
-# 密码在 config/project_config.py 中配置，命令行按本机实际密码输入
+# 2. 准备数据：从 hccccc01333/powerbi-retail-analysis 的 LearningData/CN_Ecommerce_Ops
+#    下载 6 个 CSV 到 data_ecommerce/（清单见 README 第三节），并生成日志
+python tools/generate_backend_logs.py
+
+# 3. 准备 MySQL 数据库（表由程序自动创建，密码在 config/project_config.py 配置）
 mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS metadata;"
 mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS retail;"
 
-# 3. 运行
+# 4. 运行（更多参数见 README）
 python main.py                          # 全量增量采集 + 分析
-python main.py --source ecommerce       # 只采集电商数据集
 python main.py --source analytics       # 只重算分析
 python main.py --dry-run                # 离线演练，不连库
-python main.py --force                  # 强制重跑（慎用）
 
-# 4. 测试
+# 5. 测试
 python -m unittest discover -s tests -p "test_*.py"</div>
-  <p class="small">运行日志输出到 <code>logs/pyetl-*.log</code>；CSV 备份在 <code>output/</code> 对应子目录。编码 utf-8-sig，Excel 可直接打开。</p>
+  <p class="small">仓库按 <code>.gitignore</code> 排除数据目录，需先按上述来源准备 6 个 CSV，否则电商源会跳过。日志输出到 <code>logs/pyetl-*.log</code>，CSV 备份在 <code>output/</code>（utf-8-sig，Excel 可直接打开）。</p>
 
   <h3>6.3 代码仓库</h3>
   <div class="callout"><b>代码仓库链接：</b>https://github.com/qbot-tt/python-etl-retail<br>
@@ -505,7 +507,7 @@ python -m unittest discover -s tests -p "test_*.py"</div>
   <ul>
     <li>实践报告 PDF（本文件）；</li>
     <li>代码仓库：https://github.com/qbot-tt/python-etl-retail （含 README 与全部源码、测试）；</li>
-    <li>README.md（部署与运行方式）。</li>
+    <li>README.md（部署与运行方式）、requirements.txt（依赖清单）。</li>
   </ul>
 </section>
 
