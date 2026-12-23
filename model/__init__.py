@@ -8,3 +8,4 @@ __all__ = [
     "OrderModel", "ORDER_COLUMNS", "ORDER_DETAIL_COLUMNS",
     "BarcodeModel", "BARCODE_COLUMNS",
 ]
+
