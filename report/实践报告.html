@@ -387,6 +387,7 @@ OK</div>
 │   ├── ecommerce_service.py    电商数据集采集（事实+维表）
 │   ├── logs_service.py  analytics_service.py  base_service.py
 ├── tools/generate_backend_logs.py  日志生成器（从数据集采样维度值）
+│   └── schedule_task.bat      定时调度配置示例
 ├── tests/                     30 项单元与集成测试
 ├── data_log/ data_ecommerce/  数据源目录
 ├── output/                    CSV 备份输出
@@ -459,7 +460,7 @@ python -m unittest discover -s tests -p "test_*.py"</div>
 
   <h3>8.2 不足与改进方向</h3>
   <ul>
-    <li><b>调度与监控</b>：当前由命令行手动触发，后续可引入定时调度与失败告警，形成自动化运维闭环。</li>
+    <li><b>调度与监控</b>：已提供 Windows 定时调度配置示例，后续可补充失败告警与跨平台调度。</li>
     <li><b>维度扩展</b>：数据集提供日期维表与月度目标表但尚未接入分析，后续可补充目标达成率、同比环比等分析。</li>
     <li><b>质量规则化</b>：本次质量核查以人工 SQL 溯源为主，可沉淀为可配置的质量规则与自动报告。</li>
     <li><b>可视化呈现</b>：ADS 结果目前以表格/CSV 交付，后续可接入 BI 看板做交互式展示。</li>
@@ -507,7 +508,7 @@ python -m unittest discover -s tests -p "test_*.py"</div>
   <ul>
     <li>实践报告 PDF（本文件）；</li>
     <li>代码仓库：https://github.com/qbot-tt/python-etl-retail （含 README 与全部源码、测试）；</li>
-    <li>README.md（部署与运行方式）、requirements.txt（依赖清单）。</li>
+    <li>README.md（部署与运行方式）、requirements.txt（依赖清单）、tools/schedule_task.bat（定时调度配置示例）。</li>
   </ul>
 </section>
 
