@@ -106,3 +106,4 @@ def run(dry_run=False, force=False):
         if util:
             util.close()
     return stats
+
