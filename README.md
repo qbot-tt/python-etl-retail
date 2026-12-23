@@ -150,3 +150,4 @@ output/                    CSV 备份输出
 - **想重新导入历史文件**：先删除 `metadata` 库对应监控表中的记录，或使用 `--force`。
 - **CSV 中文乱码**：备份文件使用 `utf-8-sig` 编码，Excel 可直接打开。
 - **表结构变更**：数据集字段调整后需先 `DROP TABLE` 对应目标表，再运行 `python main.py --source ecommerce --force` 重建并全量导入。
+
