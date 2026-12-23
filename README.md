@@ -34,7 +34,7 @@
 ## 二、环境要求
 
 - Python 3.8+（已验证 3.13）
-- 依赖：`pymysql`（当前虚拟环境 `.venv` 已安装）
+- 依赖：`pymysql`（唯一第三方库，版本见 `requirements.txt`）；新建虚拟环境后执行 `.venv\Scripts\pip install -r requirements.txt` 安装
 - MySQL 8.0，本地 `localhost:3306`，账号 `root`，密码请在 `config/project_config.py` 的 `metadata_password` / `target_password` 中填写为本机实际值（仓库中为占位符 `your_password`）
 - 数据库 `metadata`、`retail` 需预先存在（表由程序自动创建）
 
